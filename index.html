@@ -1,1 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoBridge — Community Action & Resource Network</title>
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #047857;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --accent: #f59e0b;
+        }
 
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 70px; }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.25rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        header h1 { font-size: 1.5rem; font-weight: 800; }
+        header p { font-size: 0.85rem; opacity: 0.9; }
+
+        nav {
+            display: flex;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        nav button {
+            flex: 1;
+            padding: 0.85rem 0.2rem;
+            border: none;
+            background: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        nav button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .container { max-width: 800px; margin: 1rem auto; padding: 0 1rem; }
+        .tab { display: none; }
+        .tab.active { display: block; }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card-clickable { cursor: pointer; transition: transform 0.15s; }
+        .card-clickable:hover { transform: translateY(-2px); }
+
+        .author-box {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e2e8f0;
+        }
+
+        .author-info { font-size: 0.85rem; }
+        .author-name { font-weight: 700; color: var(--text); }
+        .author-handle { color: var(--muted); font-size: 0.75rem; }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-food { background: #dcfce7; color: #166534; }
+        .badge-recycle { background: #dbeafe; color: #1e40af; }
+        .badge-sos { background: #fee2e2; color: #991b1b; }
+        .badge-clothes { background: #f3e8ff; color: #6b21a8; }
+        .badge-ewaste { background: #fef3c7; color: #92400e; }
+
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn:hover { background: var(--primary-dark); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+
+        .filter-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            padding-bottom: 0.25rem;
+        }
+
+        .filter-btn {
+            padding: 0.4rem 0.8rem;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Profile Banner & Badges */
+        .profile-header {
+            text-align: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-bottom: 0.5rem;
+            border: 3px solid var(--primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .stat-box { background: var(--bg); padding: 0.75rem; border-radius: 8px; }
+        .stat-val { font-weight: 800; font-size: 1.1rem; color: var(--primary); }
+        .stat-lbl { font-size: 0.7rem; color: var(--muted); }
+
+        .achievement-list { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+        .achieve-chip { background: #fef3c7; color: #92400e; font-size: 0.75rem; padding: 0.3rem 0.6rem; border-radius: 12px; font-weight: 600; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 100;
+            padding: 1rem;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            position: relative;
+        }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; cursor: pointer; }
+
+        .guide-item { padding: 0.85rem 0; border-bottom: 1px solid var(--border); }
+        .guide-status { display: inline-block; font-size: 0.7rem; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: bold; margin-left: 0.5rem; }
+        .status-yes { background: #dcfce7; color: #166534; }
+        .status-no { background: #fee2e2; color: #991b1b; }
+        .status-limited { background: #fef3c7; color: #92400e; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌱 EcoBridge Network</h1>
+        <p>Community Action & Circular Economy Platform</p>
+    </header>
+
+    <nav>
+        <button class="active" onclick="setTab('feed', event)">Feed</button>
+        <button onclick="setTab('add', event)">Publish</button>
+        <button onclick="setTab('guide', event)">Recycling Guide</button>
+        <button onclick="setTab('profile', event)">My Profile</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- TAB 1: FEED -->
+        <div id="tab-feed" class="tab active">
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="setFilter('all', event)">All Actions</button>
+                <button class="filter-btn" onclick="setFilter('food', event)">🥦 Food Rescue</button>
+                <button class="filter-btn" onclick="setFilter('recycle', event)">📦 Materials</button>
+                <button class="filter-btn" onclick="setFilter('sos', event)">🚨 SOS Cleanup</button>
+                <button class="filter-btn" onclick="setFilter('clothes', event)">👕 Apparel</button>
+                <button class="filter-btn" onclick="setFilter('ewaste', event)">🔋 E-Waste</button>
+            </div>
+
+            <div class="form-group">
+                <input type="text" id="search-input" placeholder="Search by item, location, or user..." oninput="renderPosts()">
+            </div>
+
+            <div id="posts-list"></div>
+        </div>
+
+        <!-- TAB 2: PUBLISH -->
+        <div id="tab-add" class="tab">
+            <div class="card">
+                <h2 style="margin-bottom: 1rem; font-size: 1.1rem;">Post an Initiative</h2>
+                <form id="eco-form" onsubmit="createPost(event)">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="post-type" required>
+                            <option value="food">🥦 Food Rescue (Prevent Surplus Food Waste)</option>
+                            <option value="recycle">📦 Recycling (Cardboard, Glass, Plastics)</option>
+                            <option value="sos">🚨 SOS Cleanup (Report Illegal Dump Sites)</option>
+                            <option value="clothes">👕 Apparel Swap (Circular Fashion)</option>
+                            <option value="ewaste">🔋 E-Waste (Safe Battery & Tech Recovery)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="post-title" placeholder="e.g., 6kg Bakery Bread Surplus" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="post-location" placeholder="e.g., Downtown, Central Ave" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Photo</label>
+                        <input type="file" id="post-image" accept="image/*">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ecological Impact Mission</label>
+                        <textarea id="post-purpose" rows="2" placeholder="Why is this important? (e.g. Cuts 12kg of CO2, saves local park river bank)..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Details & Pickup Instructions</label>
+                        <textarea id="post-desc" rows="3" placeholder="Condition, pickup hours, packaging info..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn">Publish Action Item</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB 3: EXTENDED RECYCLING GUIDE -->
+        <div id="tab-guide" class="tab">
+            <div class="card">
+                <h2 style="margin-bottom: 1rem; font-size: 1.1rem;">Global Materials Database</h2>
+                <div class="form-group">
+                    <input type="text" id="sort-search" placeholder="Search codes (1-7), metals, tetrapak, glass..." oninput="searchGuide()">
+                </div>
+                <div id="guide-results"></div>
+            </div>
+        </div>
+
+        <!-- TAB 4: USER PROFILE -->
+        <div id="tab-profile" class="tab">
+            <div class="profile-header">
+                <img id="user-avatar-display" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80" class="profile-avatar" alt="Avatar">
+                <h2 id="user-name-display" style="font-size: 1.2rem;">Dana Alimova</h2>
+                <p id="user-handle-display" style="color:var(--muted); font-size: 0.85rem;">@dana_eco</p>
+                <p id="user-bio-display" style="font-size: 0.85rem; margin-top:0.5rem; color:var(--text);">Eco-activist & zero-waste enthusiast from Kazakhstan. Working together for clean cities.</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-val" id="my-saved-kg">48 kg</div>
+                        <div class="stat-lbl">Saved Resources</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="my-completed-count">6</div>
+                        <div class="stat-lbl">Completed Actions</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="my-points">340</div>
+                        <div class="stat-lbl">Impact Points</div>
+                    </div>
+                </div>
+
+                <div style="text-align: left; margin-top: 1rem;">
+                    <strong style="font-size:0.85rem;">Achievements & Medals:</strong>
+                    <div class="achievement-list">
+                        <span class="achieve-chip">🌱 Early Adopter</span>
+                        <span class="achieve-chip">🥦 Food Rescuer Lv.2</span>
+                        <span class="achieve-chip">📦 Master Sorter</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 1rem; margin-bottom: 1rem;">My Created Listings</h3>
+                <div id="my-listings-container"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL -->
+    <div id="post-modal" class="modal" onclick="closeModalOnOutsideClick(event)">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div id="modal-author" class="author-box" style="margin-bottom:1rem;"></div>
+            <img id="modal-img" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-bottom:1rem;" src="" alt="Post Photo">
+            <div id="modal-header" style="margin-bottom:0.5rem;"></div>
+            <h2 id="modal-title" style="font-size: 1.2rem; margin-bottom: 0.4rem;"></h2>
+            <p id="modal-location" style="color:var(--muted); font-size: 0.85rem; margin-bottom: 1rem;"></p>
+            
+            <div style="background:#f0fdf4; border-left:4px solid var(--primary); padding:0.85rem; border-radius:6px; margin-bottom:1rem; font-size:0.85rem; color:#166534;">
+                <strong>🌍 Environmental Mission:</strong>
+                <div id="modal-purpose" style="margin-top:0.25rem;"></div>
+            </div>
+
+            <p id="modal-desc" style="font-size: 0.9rem; line-height: 1.5; margin-bottom: 1.25rem;"></p>
+            
+            <div id="modal-action-section"></div>
+        </div>
+    </div>
+
+    <script>
+        // Current Logged-in User Profile
+        const currentUser = {
+            name: "Dana Alimova",
+            handle: "@dana_eco",
+            avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80",
+            savedKg: 48,
+            completedActions: 6,
+            points: 340
+        };
+
+        // Rich Starter Database (2-3 items per category)
+        const initialData = [
+            // FOOD
+            {
+                id: 1,
+                type: 'food',
+                author: { name: 'Aisha K.', handle: '@aisha_green', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&q=80' },
+                title: '8kg Organic Backyard Apples',
+                location: 'Almaty, Medeu District',
+                purpose: 'Prevents 18kg of methane emissions and shares healthy local fruit harvest.',
+                desc: 'Freshly harvested apples from our garden tree. Completely natural. Free for immediate pickup before evening.',
+                savedKg: 8,
+                status: 'active',
+                claimedBy: null,
+                image: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=500&q=80'
+            },
+            {
+                id: 2,
+                type: 'food',
+                author: { name: 'Eco Bakery', handle: '@eco_bakery_ast', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80' },
+                title: '12 Fresh Whole Grain Loaves',
+                location: 'Astana, Esil District',
+                purpose: 'Diverts fresh bakery products from landfill and supports local shelters.',
+                desc: 'Baked this morning, unsold inventory. Delicious sourdough and rye bread ready for pickup.',
+                savedKg: 6,
+                status: 'active',
+                claimedBy: null,
+                image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500&q=80'
+            },
+
+            // RECYCLING
+            {
+                id: 3,
+                type: 'recycle',
+                author: { name: 'Arman M.', handle: '@arman_recycle', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&q=80' },
+                title: 'Clean Flattened Cardboard Boxes (15kg)',
+                location: 'Astana, Almaty District',
+                purpose: 'Saves mature trees and reduces industrial water consumption during pulp processing.',
+                desc: 'Clean boxes left after moving. Folded flat, dry, and bundled with twine.',
+                savedKg: 15,
+                status: 'active',
+                claimedBy: null,
+                image: 'https://images.unsplash.com/photo-1530587191325-3db32d826c18?w=500&q=80'
+            },
+            {
+                id: 4,
+                type: 'recycle',
+                author: { name: 'Elena Rostov', handle: '@elena_zero', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&q=80' },
+                title: 'Rinsed PET Plastic Bottles (100+ pcs)',
+                location: 'Almaty, Bostandyk District',
+                purpose: 'Ensures plastics enter circular re-processing instead of polluting ocean ecosystems.',
+                desc: 'Clean, crushed PET bottles with caps removed. Ready for local recycling drop-off.',
+                savedKg: 5,
+                status: 'active',
+                claimedBy: null,
+                image: 'https://images.unsplash.com/photo-1526951521990-620dc14c214b?w=500&q=80'
+            },
+
+            // SOS CLEANUP
+            {
+                id: 5,
+                type: 'sos',
+                author: { name: 'Clean Kazakhstan Squad', handle: '@clean_kz', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80' },
+                title: 'Riverbank Plastic Waste Cleanup Action',
+                location: 'Ishim River Bank Trail',
+                purpose: 'Prevents microplastics from leeching into community water supplies and protects wildlife.',
+                desc: 'Large accumulation of single-use bottles dumped near the water stream. Need 5 volunteers for Saturday morning cleanup.',
+                savedKg: 35,
+                status: 'active',
+                claimedBy: null,
+                image: 'https://images.unsplash.com/photo-1621451537084-482c73073a0f?w=500&q=80'
+            },
+            {
+                id: 6,
+                type: 'sos',
+                author: { name: 'Timur S.', handle: '@timur_act', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&q=80' },
+                title: 'Illegal Construction Debris Dumping Site',
+                location: 'Outskirts Industrial Zone',
+                purpose: 'Documents illegal dumpers for city eco-inspection authorities.',
+                desc: 'Uncovered drywall and plastic bags left near forestry line. Coordinates logged.',
+                savedKg: 50,
+                status: 'active',
+                claimedBy: null,
+                image: 'https://images.unsplash.com/photo-1605600659873-d808a13e4d2a?w=500&q=80'
+            },
+
+            // APPAREL
+            {
+                id: 7,
+                type: 'clothes',
+                author: { name: 'Dana Alimova', handle: '@dana_eco', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80' },
+                title: 'Kids Winter Outerwear (Ages 6-8)',
+                location: 'Astana, Mangilik El Ave',
+                purpose: 'Extends textile lifespan, cutting fast-fashion water usage by thousands of liters.',
+                desc: 'Warm winter jacket and snow boots in great condition. Cleaned and ready for a new home.',
+                savedKg: 4,
+                status: 'active',
+                claimedBy: null,
+                image: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=500&q=80'
+            },
+
+            // E-WASTE
+            {
+                id: 8,
+                type: 'ewaste',
+                author: { name: 'Tech Care Hub', handle: '@techcare_kz', avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&q=80' },
+                title: 'Dead Laptop Batteries & Power Cables',
+                location: 'Almaty, Auezov District',
+                purpose: 'Prevents heavy lithium, nickel, and mercury contamination in soil.',
+                desc: 'Dedicated collection bin for spent lithium batteries and copper wires ready for chemical recovery.',
+                savedKg: 10,
+                status: 'active',
+                claimedBy: null,
+                image: 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?w=500&q=80'
+            }
+        ];
+
+        // 20+ Items Deep Recycling Guide Database
+        const guideData = [
+            { code: '1 / PET', name: 'PET Plastic Bottles', accept: 'Yes', statusClass: 'status-yes', prep: 'Rinse out food/beverage residue, crush flat, remove caps.' },
+            { code: '2 / HDPE', name: 'Shampoo & Milk Containers', accept: 'Yes', statusClass: 'status-yes', prep: 'Wash clean, drain liquid. Highly recyclable.' },
+            { code: '3 / PVC', name: 'Pipes, Cables, Vinyl', accept: 'No', statusClass: 'status-no', prep: 'Contains toxic additives. Hand over to specialized hazardous waste managers.' },
+            { code: '4 / LDPE', name: 'Plastic Bags, Bubble Wrap', accept: 'Limited', statusClass: 'status-limited', prep: 'Bundle clean bags together into a single film sack.' },
+            { code: '5 / PP', name: 'Yogurt Tubs, Food Containers', accept: 'Yes', statusClass: 'status-yes', prep: 'Scrape off food oil and organic remnants.' },
+            { code: '6 / PS', name: 'Styrofoam, Disposable Cutlery', accept: 'No', statusClass: 'status-no', prep: 'Hardly recyclable in standard municipal sorting plants.' },
+            { code: '7 / OTHER', name: 'Multilayer Crisp Packets', accept: 'No', statusClass: 'status-no', prep: 'Combined materials cannot be easily separated.' },
+            { code: 'PAP / 20', name: 'Corrugated Cardboard Boxes', accept: 'Yes', statusClass: 'status-yes', prep: 'Remove tape, flatten completely, keep 100% dry.' },
+            { code: 'PAP / 21', name: 'Paper, Magazines, Office Sheets', accept: 'Yes', statusClass: 'status-yes', prep: 'Remove metal clips or plastic bindings.' },
+            { code: 'PAP / 22', name: 'Paper Bags & Wrapping', accept: 'Yes', statusClass: 'status-yes', prep: 'Ensure no food grease contamination.' },
+            { code: 'C/PAP / 84', name: 'TetraPak Juice & Milk Cartons', accept: 'Limited', statusClass: 'status-limited', prep: 'Unfold corners, rinse inside thoroughly, press flat.' },
+            { code: 'GL / 70', name: 'Clear Glass Jars & Bottles', accept: 'Yes', statusClass: 'status-yes', prep: 'Rinse clean, remove plastic or metal caps.' },
+            { code: 'GL / 71-72', name: 'Green / Brown Glass Bottles', accept: 'Yes', statusClass: 'status-yes', prep: 'Separate by color at recycling collection hubs.' },
+            { code: 'FE / 40', name: 'Steel & Tin Canned Food Tins', accept: 'Yes', statusClass: 'status-yes', prep: 'Rinse clean of sauces and food grease.' },
+            { code: 'AL / 41', name: 'Aluminum Soda Cans', accept: 'Yes', statusClass: 'status-yes', prep: 'Crush vertically to save storage space.' },
+            { code: 'E-WASTE', name: 'Batteries, Powerbanks, Cables', accept: 'Special', statusClass: 'status-limited', prep: 'Drop ONLY into eco-boxes. Toxic leakage risk.' },
+            { code: 'TEXTILE', name: 'Old Clothing & Fabrics', accept: 'Limited', statusClass: 'status-limited', prep: 'Donate clean garments to apparel swaps or textile recyclers.' },
+            { code: 'ORGANIC', name: 'Fruit Peels & Coffee Grounds', accept: 'Compost', statusClass: 'status-yes', prep: 'Keep separate from inorganic waste for vermicomposting.' }
+        ];
+
+        let posts = JSON.parse(localStorage.getItem('ecobridge_posts_v3')) || initialData;
+        let activeFilter = 'all';
+
+        function setTab(tabName, event) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            if (event) event.target.classList.add('active');
+
+            if (tabName === 'feed') renderPosts();
+            if (tabName === 'guide') searchGuide();
+            if (tabName === 'profile') renderProfile();
+        }
+
+        function setFilter(type, event) {
+            activeFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if (event) event.target.classList.add('active');
+            renderPosts();
+        }
+
+        function renderPosts() {
+            const list = document.getElementById('posts-list');
+            const search = document.getElementById('search-input').value.toLowerCase();
+            list.innerHTML = '';
+
+            posts.forEach(post => {
+                if (activeFilter !== 'all' && post.type !== activeFilter) return;
+
+                const matches = post.title.toLowerCase().includes(search) || 
+                                post.location.toLowerCase().includes(search) ||
+                                post.author.name.toLowerCase().includes(search) ||
+                                post.purpose.toLowerCase().includes(search);
+
+                if (!matches) return;
+
+                const card = document.createElement('div');
+                card.className = 'card card-clickable';
+                card.onclick = () => openModal(post.id);
+
+                let badgeClass = 'badge-food';
+                let badgeText = '🥦 Food Rescue';
+                if (post.type === 'recycle') { badgeClass = 'badge-recycle'; badgeText = '📦 Materials'; }
+                if (post.type === 'sos') { badgeClass = 'badge-sos'; badgeText = '🚨 SOS Cleanup'; }
+                if (post.type === 'clothes') { badgeClass = 'badge-clothes'; badgeText = '👕 Apparel'; }
+                if (post.type === 'ewaste') { badgeClass = 'badge-ewaste'; badgeText = '🔋 E-Waste'; }
+
+                const imgHtml = post.image ? `<img src="${post.image}" style="width:100%; height:150px; object-fit:cover; border-radius:8px; margin-bottom:0.75rem;" alt="Action">` : '';
+
+                let statusBadge = `<span style="color:var(--primary); font-size:0.75rem; font-weight:700;">Open for Pickup ➔</span>`;
+                if (post.status === 'requested') statusBadge = `<span style="color:var(--accent); font-size:0.75rem; font-weight:700;">⏳ Claim Requested</span>`;
+                if (post.status === 'completed') statusBadge = `<span style="color:var(--muted); font-size:0.75rem; font-weight:700;">✓ Action Completed</span>`;
+
+                card.innerHTML = `
+                    <div class="author-box">
+                        <img src="${post.author.avatar}" class="avatar" alt="User">
+                        <div class="author-info">
+                            <div class="author-name">${post.author.name}</div>
+                            <div class="author-handle">${post.author.handle}</div>
+                        </div>
+                    </div>
+                    ${imgHtml}
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                        <span class="badge ${badgeClass}">${badgeText}</span>
+                        <small style="color:var(--muted);">${post.location}</small>
+                    </div>
+                    <h3 style="font-size:0.95rem; margin-bottom:0.4rem;">${post.title}</h3>
+                    <p style="font-size:0.8rem; color:var(--primary); font-weight:600; margin-bottom:0.75rem;">🎯 ${post.purpose}</p>
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:0.5rem;">
+                        <span style="font-size:0.75rem; color:var(--muted);">Resource Impact: <b>${post.savedKg} kg</b></span>
+                        ${statusBadge}
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function createPost(e) {
+            e.preventDefault();
+            const imageInput = document.getElementById('post-image');
+
+            const submit = (imgData) => {
+                const newPost = {
+                    id: Date.now(),
+                    type: document.getElementById('post-type').value,
+                    author: { name: currentUser.name, handle: currentUser.handle, avatar: currentUser.avatar },
+                    title: document.getElementById('post-title').value,
+                    location: document.getElementById('post-location').value,
+                    purpose: document.getElementById('post-purpose').value,
+                    desc: document.getElementById('post-desc').value,
+                    savedKg: Math.floor(Math.random() * 8) + 4,
+                    status: 'active',
+                    claimedBy: null,
+                    image: imgData || 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=500&q=80'
+                };
+
+                posts.unshift(newPost);
+                localStorage.setItem('ecobridge_posts_v3', JSON.stringify(posts));
+                document.getElementById('eco-form').reset();
+                alert('Initiative published under your profile!');
+                setTab('feed');
+            };
+
+            if (imageInput.files && imageInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (evt) => submit(evt.target.result);
+                reader.readAsDataURL(imageInput.files[0]);
+            } else {
+                submit('');
+            }
+        }
+
+        function openModal(id) {
+            const post = posts.find(p => p.id === id);
+            if (!post) return;
+
+            document.getElementById('modal-author').innerHTML = `
+                <img src="${post.author.avatar}" class="avatar" alt="User">
+                <div class="author-info">
+                    <div class="author-name">${post.author.name}</div>
+                    <div class="author-handle">${post.author.handle}</div>
+                </div>
+            `;
+
+            document.getElementById('modal-title').innerText = post.title;
+            document.getElementById('modal-location').innerText = `📍 Location: ${post.location}`;
+            document.getElementById('modal-purpose').innerText = post.purpose;
+            document.getElementById('modal-desc').innerText = post.desc;
+
+            const imgEl = document.getElementById('modal-img');
+            if (post.image) { imgEl.src = post.image; imgEl.style.display = 'block'; } 
+            else { imgEl.style.display = 'none'; }
+
+            let badgeClass = 'badge-food';
+            let badgeText = '🥦 Food Rescue';
+            if (post.type === 'recycle') { badgeClass = 'badge-recycle'; badgeText = '📦 Materials'; }
+            if (post.type === 'sos') { badgeClass = 'badge-sos'; badgeText = '🚨 SOS Cleanup'; }
+            if (post.type === 'clothes') { badgeClass = 'badge-clothes'; badgeText = '👕 Apparel'; }
+            if (post.type === 'ewaste') { badgeClass = 'badge-ewaste'; badgeText = '🔋 E-Waste'; }
+
+            document.getElementById('modal-header').innerHTML = `<span class="badge ${badgeClass}">${badgeText}</span>`;
+
+            const section = document.getElementById('modal-action-section');
+            
+            // LOGIC FOR CLAIMING
+            if (post.status === 'active') {
+                section.innerHTML = `
+                    <button class="btn" onclick="requestClaim(${post.id})">🤝 Request & Claim Item (${post.savedKg} kg Impact)</button>
+                `;
+            } else if (post.status === 'requested') {
+                if (post.author.handle === currentUser.handle) {
+                    section.innerHTML = `
+                        <div style="background:#fef3c7; padding:0.85rem; border-radius:8px; text-align:center;">
+                            <p style="font-size:0.85rem; margin-bottom:0.5rem; color:#92400e;">User <b>${post.claimedBy}</b> requested this item!</p>
+                            <button class="btn" onclick="approveClaim(${post.id})">✓ Approve & Grant Impact Points</button>
+                        </div>
+                    `;
+                } else {
+                    section.innerHTML = `
+                        <div style="padding:0.75rem; background:#fef3c7; border-radius:8px; color:#92400e; font-size:0.85rem; text-align:center;">
+                            ⏳ Claim requested by ${post.claimedBy}. Waiting for author approval.
+                        </div>
+                    `;
+                }
+            } else {
+                section.innerHTML = `
+                    <div style="padding:0.75rem; background:#dcfce7; border-radius:8px; color:#166534; font-size:0.85rem; text-align:center;">
+                        ✓ Mission Completed! ${post.savedKg}kg diverted from landfills.
+                    </div>
+                `;
+            }
+
+            document.getElementById('post-modal').classList.add('active');
+        }
+
+        function requestClaim(id) {
+            const post = posts.find(p => p.id === id);
+            if (post) {
+                post.status = 'requested';
+                post.claimedBy = currentUser.handle;
+                localStorage.setItem('ecobridge_posts_v3', JSON.stringify(posts));
+                alert('Claim request sent to ' + post.author.name + '!');
+                closeModal();
+                renderPosts();
+            }
+        }
+
+        function approveClaim(id) {
+            const post = posts.find(p => p.id === id);
+            if (post) {
+                post.status = 'completed';
+                currentUser.savedKg += post.savedKg;
+                currentUser.completedActions += 1;
+                currentUser.points += post.savedKg * 10;
+
+                localStorage.setItem('ecobridge_posts_v3', JSON.stringify(posts));
+                alert('Transaction approved! Impact points added to your profile.');
+                closeModal();
+                renderPosts();
+            }
+        }
+
+        function closeModal() { document.getElementById('post-modal').classList.remove('active'); }
+        function closeModalOnOutsideClick(e) { if (e.target.id === 'post-modal') closeModal(); }
+
+        function renderProfile() {
+            document.getElementById('my-saved-kg').innerText = `${currentUser.savedKg} kg`;
+            document.getElementById('my-completed-count').innerText = currentUser.completedActions;
+            document.getElementById('my-points').innerText = currentUser.points;
+
+            const container = document.getElementById('my-listings-container');
+            container.innerHTML = '';
+
+            const myPosts = posts.filter(p => p.author.handle === currentUser.handle);
+
+            if (myPosts.length === 0) {
+                container.innerHTML = `<p style="font-size:0.85rem; color:var(--muted);">You haven't created any listings yet.</p>`;
+                return;
+            }
+
+            myPosts.forEach(post => {
+                const el = document.createElement('div');
+                el.style.padding = '0.75rem 0';
+                el.style.borderBottom = '1px solid var(--border)';
+                el.style.display = 'flex';
+                el.style.justifySpaceBetween = 'space-between';
+                el.style.alignItems = 'center';
+
+                el.innerHTML = `
+                    <div>
+                        <strong style="font-size:0.85rem; display:block;">${post.title}</strong>
+                        <small style="color:var(--muted);">${post.location} • ${post.savedKg}kg</small>
+                    </div>
+                    <span style="font-size:0.75rem; font-weight:bold; color:${post.status === 'completed' ? 'var(--primary)' : 'var(--accent)'};">
+                        ${post.status.toUpperCase()}
+                    </span>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        function searchGuide() {
+            const query = document.getElementById('sort-search').value.toLowerCase();
+            const container = document.getElementById('guide-results');
+            container.innerHTML = '';
+
+            guideData.forEach(item => {
+                if (item.code.toLowerCase().includes(query) || item.name.toLowerCase().includes(query)) {
+                    const el = document.createElement('div');
+                    el.className = 'guide-item';
+                    el.innerHTML = `
+                        <div style="font-weight:600; font-size:0.9rem;">
+                            ${item.name} (${item.code})
+                            <span class="guide-status ${item.statusClass}">${item.accept}</span>
+                        </div>
+                        <div style="font-size:0.8rem; color:var(--muted); margin-top:0.25rem;">${item.prep}</div>
+                    `;
+                    container.appendChild(el);
+                }
+            });
+        }
+
+        renderPosts();
+        searchGuide();
+    </script>
+</body>
+</html>
